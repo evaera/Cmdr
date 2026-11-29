@@ -44,6 +44,11 @@ return function(CmdrClient)
 		autoCompleteFrame.Size = UDim2.fromOffset(xOffset, yOffset)
 	end
 
+	-- Returns the priority of a given text based on a query.
+	const function getPriority(query: string, text: string)
+		return if text == query then 0 elseif text:sub(1, #query) == query then 1 else 2
+	end
+
 	--[=[
 		@within AutoComplete
 		@private
@@ -109,11 +114,24 @@ return function(CmdrClient)
 	function AutoComplete:Show(items: any, options: any)
 		options = options or {}
 
+		-- Destroy any existing items
 		for _, item in ipairs(self.Items) do
 			if item.gui then
 				item.gui:Destroy()
 			end
 		end
+
+		-- Sort items by priority
+		const query = (items[1] and items[1][1] or ""):lower()
+		table.sort(items, function(a, b)
+			const aText = (a[2] or ""):lower()
+			const bText = (b[2] or ""):lower()
+
+			const aPriority = getPriority(query, aText)
+			const bPriority = getPriority(query, bText)
+
+			return aPriority == bPriority and aText < bText or aPriority < bPriority
+		end)
 
 		self.SelectedItem = 1
 		self.Items = items

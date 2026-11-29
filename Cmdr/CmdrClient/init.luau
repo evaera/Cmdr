@@ -199,7 +199,7 @@ end
 
 const CmdrClient = {
 	Registry = nil :: Registry.Registry?,
-	Dispatcher = nil :: any,
+	Dispatcher = nil :: Dispatcher.Dispatcher?,
 	Util = Util,
 
 	Gui = nil :: ScreenGui?,
