@@ -114,7 +114,7 @@ end
 
 const Cmdr = {
 	Registry = nil :: Registry.Registry?,
-	Dispatcher = nil :: any,
+	Dispatcher = nil :: Dispatcher.Dispatcher?,
 	Util = Util,
 
 	_remoteEvent = nil :: RemoteEvent?,
