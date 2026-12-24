@@ -184,6 +184,8 @@ export type BuiltInTypeName =
 	| "types"
 	| "userInput"
 	| "userInputs"
+	| "keybind"
+	| "keybinds"
 	| "storedKey"
 	| "storedKeys"
 	| "url"
