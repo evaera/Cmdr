@@ -46,6 +46,8 @@ Bind is a command that allows you to run a certain command string every time som
 
 This is very powerful: you could define a command, like `cast_ability`, which casts a certain move in your game. Then, you could have a keybindings menu that allows the user to rebind keys, and whenever they do, it runs `CmdrClient:Run("bind", keyCode.Name, "cast_ability", abilityId)` in the background. By separating the user input from our hypothetical ability code, our code is made more robust as we can now trigger abilities from a number of possible events, in addition to the bound key.
 
+You can require modifier keys to be held by joining them to the key with `+`, for example `bind LeftControl+K echo hello` or `bind LeftControl+LeftShift+K echo hello`. The last segment is the key or input that triggers the command, and every segment before it must be a modifier key (`LeftControl`, `RightControl`, `LeftShift`, `RightShift`, `LeftAlt`, `RightAlt`, `LeftMeta`, or `RightMeta`). Plain and chord binds on the same key can coexist, and `unbind` takes the same syntax, e.g. `unbind LeftControl+K`.
+
 If you prefix the first argument with `@`, you can instead select a player to bind to, which will run this command string every time that player chats. The binding layer interfaces natively with Roblox's `TextChatService` engine by listening to `SendingMessage` lifecycles. You can get the chat text by using `$1` in your command string.
 
 The `unbind` command can be used to unbind anything that `bind` can bind.

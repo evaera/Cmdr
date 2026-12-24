@@ -29,6 +29,7 @@ By default, these types are available:
 | `command`            | `string`                             | `commands`            | `{string}`                             |
 | `type`               | `string`                             | `types`               | `{string}`                             |
 | `userInput`          | `Enum.UserInputType \| Enum.KeyCode` | `userInputs`          | `{Enum.UserInputType \| Enum.KeyCode}` |
+| `keybind`            | `{Modifiers: {Enum.KeyCode}, Input: Enum.UserInputType \| Enum.KeyCode, Name: string}` | `keybinds` | `{{Modifiers: {Enum.KeyCode}, Input: Enum.UserInputType \| Enum.KeyCode, Name: string}}` |
 | `storedKey`          | `string`                             | `storedKeys`          | `{string}`                             |
 | `url`                | `string`                             | `urls`                | `{string}`                             |
 | `json`               | `any`                                |                       |                                        |

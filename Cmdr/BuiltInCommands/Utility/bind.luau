@@ -1,6 +1,13 @@
 const ContextActionService = game:GetService("ContextActionService")
 const Players = game:GetService("Players")
 const TextChatService = game:GetService("TextChatService")
+const UserInputService = game:GetService("UserInputService")
+
+type Keybind = {
+	Modifiers: { Enum.KeyCode },
+	Input: Enum.UserInputType | Enum.KeyCode,
+	Name: string,
+}
 
 local hasHelperRan = false
 
@@ -27,9 +34,9 @@ return {
 	Group = "DefaultUtil",
 	Args = {
 		{
-			Type = "userInput @ player",
+			Type = "keybind @ player",
 			Name = "Input",
-			Description = "The key or input type you'd like to bind the command to.",
+			Description = "The key or input type you'd like to bind the command to. Hold modifiers by joining them with +, e.g. LeftControl+K.",
 		},
 		{
 			Type = "command",
@@ -44,26 +51,32 @@ return {
 		},
 	},
 
-	ClientRun = function(
-		context: any,
-		bind: Enum.UserInputType | Enum.KeyCode | Player,
-		command: string,
-		arguments: string
-	): string
+	ClientRun = function(context: any, bind: Keybind | Player, command: string, arguments: string): string
 		if not hasHelperRan then
 			runBindHelper(context.Cmdr)
 		end
 
 		const binds = context:GetStore("CMDR_Binds")
-		if type(binds[bind]) == "string" then
-			ContextActionService:UnbindAction(binds[bind])
-		end
-
 		const Util = context.Cmdr.Util
 		const commandString = `{command} {arguments}`
 
-		if context:GetArgument(1).Type.Name == "userInput" then
-			const actionName = `evaera/Cmdr/bind_{bind}`
+		if context:GetArgument(1).Type.Name == "keybind" then
+			const keybind = bind :: Keybind
+
+			-- Binds are stored under their canonical name (e.g.
+			-- "LeftControl+K") so plain and chord binds on the same key
+			-- coexist. Before modifier support, plain binds were stored
+			-- under the EnumItem itself; clean that up too.
+			if type(binds[keybind.Name]) == "string" then
+				ContextActionService:UnbindAction(binds[keybind.Name])
+			end
+
+			if #keybind.Modifiers == 0 and type(binds[keybind.Input]) == "string" then
+				ContextActionService:UnbindAction(binds[keybind.Input])
+				binds[keybind.Input] = nil
+			end
+
+			const actionName = `evaera/Cmdr/bind_{keybind.Name}`
 
 			const function runCommand()
 				context:Reply(
@@ -73,19 +86,27 @@ return {
 
 			ContextActionService:BindActionAtPriority(actionName, function(_, state: Enum.UserInputState)
 				if state == Enum.UserInputState.Begin then
+					for _, modifier in ipairs(keybind.Modifiers) do
+						if not UserInputService:IsKeyDown(modifier) then
+							return Enum.ContextActionResult.Pass
+						end
+					end
+
 					task.spawn(runCommand)
 				end
 
 				return Enum.ContextActionResult.Pass
-			end, false, Enum.ContextActionPriority.High.Value, bind)
+			end, false, Enum.ContextActionPriority.High.Value, keybind.Input)
 
-			binds[bind] = actionName
+			binds[keybind.Name] = actionName
 		else
-			binds[bind] = function(message: TextChatMessage)
+			const player = bind :: Player
+
+			binds[player] = function(message: TextChatMessage)
 				const chatCommand =
 					Util.RunEmbeddedCommands(context.Dispatcher, Util.SubstituteArgs(commandString, { message.Text }))
 				const result = context.Dispatcher:EvaluateAndRun(chatCommand)
-				context:Reply(`{bind.Name} $ {chatCommand} : {result}`, Color3.fromRGB(244, 92, 66))
+				context:Reply(`{player.Name} $ {chatCommand} : {result}`, Color3.fromRGB(244, 92, 66))
 			end
 		end
 
