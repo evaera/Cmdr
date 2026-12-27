@@ -374,19 +374,17 @@ function Argument:GetValue(): any
 		return self:_parseValue(1)
 	end
 
-	const values = {}
+	const valueArray, seenValues = {}, {}
 	for index = 1, #self.TransformedValues do
 		const parsedValue = self:_parseValue(index)
 		assert(type(parsedValue) == "table", `[Cmdr] Listable types must return a table from Parse {self.Type.Name}`)
 
 		for _, value in pairs(parsedValue) do
-			values[value] = true
+			if seenValues[value] == nil then
+				seenValues[value] = true
+				valueArray[#valueArray + 1] = value
+			end
 		end
-	end
-
-	const valueArray = {}
-	for value in pairs(values) do
-		valueArray[#valueArray + 1] = value
 	end
 
 	return valueArray
